@@ -172,6 +172,13 @@ int main(int argc, char *argv[])
       if (residual < 1.0e-5)
       {
          if (Mpi::Root()) { std::cout << "Resuidual reached.  Simulation terminated." << std::endl; }
+         // Output data on final time-step if converged.
+         if (n % vis_steps > 0)
+         {
+            pvdc.SetCycle(n);
+            pvdc.SetTime(timeStepper.Time());
+            pvdc.Save();
+         }
          break;
       }
    }
