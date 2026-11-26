@@ -1,28 +1,34 @@
-# Directories
-data*
-old
-old_data
-scripts
-baseline_*
-
-# Simulation files
+# Build outputs
 lmmhd_solver
-plots
-
-*.log
-params.in_squareDuct
 *.o
 *.d
-tests/test_convection_skew
+*.a
 
-*.slurm
-*.sh
+# Simulation output and local data
+data*
+baseline_*
+old
+old_data
+plots
 *.csv
 *.txt
-*.a
 *.mesh
-
 stdout*
 stderr*
+*.log
 
+# Job scripts and local scripts
+scripts
+*.slurm
+*.sh
+
+# Local copies and backups
+params.in_squareDuct
 include/BoundaryConditions.hpp_backup
+
+# Tests
+tests/regression/runs/                        # run directories and plots (Slurm job output)
+tests/regression/gold/                        # gold results: kept locally, not committed
+__pycache__/
+!tests/regression/run.slurm                   # Slurm template (otherwise ignored by *.slurm)
+tests/test_convection_skew

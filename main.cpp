@@ -11,6 +11,7 @@
 #include "InputParser.hpp"
 #include "tools.hpp"
 #include "scaling_timer.hpp"
+#include "ExportCentrelineToCSV.hpp"
 
 using namespace std;
 using namespace mfem;
@@ -73,6 +74,10 @@ int main(int argc, char *argv[])
    vis_steps = std::max(1, vis_steps);
 
    std::string save_dir = input.GetString("SaveDirectory");
+
+   // Write centreline values to CSV for testing Hunt/Shercliff cases against analytic 
+   // solution.  Negative: Off, Positive: On (and location of slice in x).
+   const mfem::real_t centreline_x = input.GetReal("centreline_x");
 
    real_t Ha = sqrt(p.physics.kappa * p.physics.Re);
    if (Mpi::Root()) { PrintParams(nx, ny, nz, Lx, Ly, Lz, clusterX, clusterY, clusterZ, t_final, p.time.dt, vis_steps, p.physics.Re, p.physics.kappa, Ha); }
@@ -171,7 +176,7 @@ int main(int argc, char *argv[])
 
       if (residual < 1.0e-5)
       {
-         if (Mpi::Root()) { std::cout << "Resuidual reached.  Simulation terminated." << std::endl; }
+         if (Mpi::Root()) { std::cout << "Residual reached.  Simulation terminated." << std::endl; }
          // Output data on final time-step if converged.
          if (n % vis_steps > 0)
          {
@@ -182,6 +187,9 @@ int main(int argc, char *argv[])
          break;
       }
    }
+
+   // Write centreline values for testing Hunt/Shercliff cases against analytic solution.
+   if (centreline_x >= 0.0) { WriteCentrelineCSV(timeStepper.Velocity(), centreline_x, Ly, Lz, 201, "centreline.csv"); }
 
    if (Mpi::Root()) { std::cout << "Total simulation time: " << mfem::toc() << std::endl; }
 

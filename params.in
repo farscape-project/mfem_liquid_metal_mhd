@@ -1,10 +1,12 @@
 ******** Case *********
 Case          hunt
 
+SaveDirectory auto   // Name of output directory (auto results in automatically generated name).
+
 ******** Mesh parameters *********
-nx              40    // mesh points in x-direction
-ny              30    // mesh points in y-direction
-nz              30    // mesh points in z-direction
+nx              16    // mesh points in x-direction
+ny               8    // mesh points in y-direction
+nz               8    // mesh points in z-direction
 
 Lx            4.0    // domain size in x-direction
 Ly            1.0    // domain size in y-direction
@@ -30,4 +32,8 @@ Bz            1.0     // Magnetic field (z-component)
 
 alpha         0.0     // Grad-div (augmented Lagrangian) parameter
 
-SaveDirectory auto   // Name of output directory (auto results in automatically generated name).
+
+******** Other parameters ********
+
+// Write centreline values to CSV for testing Hunt/Shercliff cases against analytic solution.  
+centreline_x    3.0     // Negative: Off, Positive: On (and location of slice in x).
