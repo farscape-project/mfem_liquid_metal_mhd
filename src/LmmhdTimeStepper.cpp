@@ -3,6 +3,7 @@
 LmmhdTimeStepper::LmmhdTimeStepper(mfem::Array<mfem::ParFiniteElementSpace *> &spaces_,
                          BoundaryConditions bcs_,
                          const lmmhd::Parameters &params_,
+                         const FormIntegrators &integrators,
                          Logger &logger)
    : params(params_),
      bcs(std::move(bcs_)),
@@ -15,7 +16,7 @@ LmmhdTimeStepper::LmmhdTimeStepper(mfem::Array<mfem::ParFiniteElementSpace *> &s
    offsets.PartialSum();
 
    const int dim = spaces[0]->GetParMesh()->Dimension();
-   oper = std::make_unique<LmmhdOperator>(spaces, bcs, offsets, dim, params, logger);
+   oper = std::make_unique<LmmhdOperator>(spaces, bcs, offsets, dim, params, integrators, logger);
    oper->SetGridFunctionsFromTrueDofs();
 }
 

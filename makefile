@@ -26,7 +26,8 @@ TARGET = lmmhd_solver
 LIB_SRC = src/LmmhdTimeStepper.cpp \
           src/LmmhdOperator.cpp \
           src/VectorConvectionIntegrator.cpp \
-          src/tools.cpp
+          src/tools.cpp \
+		  src/IntegratorDefinitions.cpp
 LIB_OBJ = $(LIB_SRC:.cpp=.o)
 
 APP_SRC = main.cpp

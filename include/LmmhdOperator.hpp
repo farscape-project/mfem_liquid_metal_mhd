@@ -6,6 +6,7 @@
 #include "parameters.hpp"
 #include "CrossProductMatrixCoefficient.hpp"
 #include "LiPreconditioner.hpp"
+#include "IntegratorDefinitions.hpp"
 
 struct MagneticBlock
 {
@@ -97,6 +98,7 @@ class LmmhdOperator : public mfem::TimeDependentOperator
 {
 protected:
    lmmhd::Parameters params;
+   FormIntegrators integrators;
 
    mfem::real_t theta;
    // Size of the Operator
@@ -221,7 +223,8 @@ public:
                   BoundaryConditions &bcs,
                   mfem::Array<int> &block_trueOffsets,
                   int dim, 
-                  const lmmhd::Parameters &params, 
+                  const lmmhd::Parameters &params,
+                  const FormIntegrators &integrators,
                   Logger &logger);
 
    void Step(mfem::real_t &time);

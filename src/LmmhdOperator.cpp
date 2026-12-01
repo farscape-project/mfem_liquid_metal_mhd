@@ -7,9 +7,11 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
                             Array<int> &offsets,
                             int dim_,
                             const lmmhd::Parameters &params_,
+                            const FormIntegrators &integrators_,
                             Logger &logger_)
    : TimeDependentOperator(OperatorSize(fes)),
       params(params_),
+      integrators(integrators_),
       block_trueOffsets(offsets),
       magnetics(fes[0],fes[1]),
       fluids(fes[2],fes[3]),
@@ -194,7 +196,8 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
 
    // Bilinear form for current density.
    mjCoeff = new ConstantCoefficient(1.0);
-   magnetics.mj.AddDomainIntegrator(new VectorFEMassIntegrator(*mjCoeff));
+   //magnetics.mj.AddDomainIntegrator(new VectorFEMassIntegrator(*mjCoeff));
+   for (const auto &make : integrators.Mj) { magnetics.mj.AddDomainIntegrator(make()); }
    magnetics.mj.Assemble();
    magnetics.mj.Finalize();
 

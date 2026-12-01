@@ -45,15 +45,15 @@ int main(int argc, char *argv[])
    // Read in parameters from file.
    InputParser input("params.in");
 
-   lmmhd::Parameters p; // Create parameters object from defaults.
+   lmmhd::Parameters params; // Create parameters object from defaults.
 
    // Overwrite members of parameters from params.in.
-   p.time.dt       = input.GetReal("dt");
-   p.time.theta    = input.GetReal("theta");
-   p.physics.Re    = input.GetReal("Re");
-   p.physics.kappa = input.GetReal("kappa");
-   p.physics.B     = {input.GetReal("Bx"), input.GetReal("By"), input.GetReal("Bz")};
-   p.physics.alpha = input.GetReal("alpha");
+   params.time.dt       = input.GetReal("dt");
+   params.time.theta    = input.GetReal("theta");
+   params.physics.Re    = input.GetReal("Re");
+   params.physics.kappa = input.GetReal("kappa");
+   params.physics.B     = {input.GetReal("Bx"), input.GetReal("By"), input.GetReal("Bz")};
+   params.physics.alpha = input.GetReal("alpha");
 
    // Mesh parameters
    int nx = input.GetInt("nx");
@@ -79,8 +79,8 @@ int main(int argc, char *argv[])
    // solution.  Negative: Off, Positive: On (and location of slice in x).
    const mfem::real_t centreline_x = input.GetReal("centreline_x");
 
-   real_t Ha = sqrt(p.physics.kappa * p.physics.Re);
-   if (Mpi::Root()) { PrintParams(nx, ny, nz, Lx, Ly, Lz, clusterX, clusterY, clusterZ, t_final, p.time.dt, vis_steps, p.physics.Re, p.physics.kappa, Ha); }
+   real_t Ha = sqrt(params.physics.kappa * params.physics.Re);
+   if (Mpi::Root()) { PrintParams(nx, ny, nz, Lx, Ly, Lz, clusterX, clusterY, clusterZ, t_final, params.time.dt, vis_steps, params.physics.Re, params.physics.kappa, Ha); }
 
    // Generate mesh.
    Mesh mesh = Mesh::MakeCartesian3D(nx, ny, nz, mfem::Element::Type::HEXAHEDRON, Lx, Ly, Lz);
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
    mesh.Clear();
 
    // Finite Element Spaces.
-   Discretisation disc(pmesh, p.discretisation);
+   Discretisation disc(pmesh, params.discretisation);
    Array<ParFiniteElementSpace *> &spaces = disc.Spaces();
 
    int j_space_size = spaces[0]->GetTrueVSize();
@@ -131,11 +131,13 @@ int main(int argc, char *argv[])
    if (save_dir == "auto")
    {
       save_dir = "data_" + std::to_string(total_dofs_glob) + \
-         "_kappa_" + std::to_string(std::lround(p.physics.kappa)) + \
-         "_Re_" + std::to_string(std::lround(p.physics.Re));
+         "_kappa_" + std::to_string(std::lround(params.physics.kappa)) + \
+         "_Re_" + std::to_string(std::lround(params.physics.Re));
    }
 
-   LmmhdTimeStepper timeStepper(spaces, MakeBoundaryConditions(input.GetString("Case"), pmesh, input), p, logger);
+   // MFEMOnlyIntegrators is passed here because main.cpp is the MFEM-only (no MOOSE) version of this app, but this
+   // infastructure paves the way for MOOSE kernels to be added on the MFEM-MOOSE side of things.
+   LmmhdTimeStepper timeStepper(spaces, MakeBoundaryConditions(input.GetString("Case"), pmesh, input), params, MFEMOnlyIntegrators(params), logger);
 
    // Set up visualisation in Paraview (cycle 0 holds the initial condition).
    ParaViewDataCollection pvdc("lmmhd", &pmesh);
@@ -154,7 +156,7 @@ int main(int argc, char *argv[])
    timer.stop("Setup");
 
    // Time loop.
-   const int num_steps = static_cast<int>(std::ceil(t_final / p.time.dt - 1e-8));
+   const int num_steps = static_cast<int>(std::ceil(t_final / params.time.dt - 1e-8));
 
    while (timeStepper.StepIndex() < num_steps)
    {

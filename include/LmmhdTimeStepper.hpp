@@ -10,6 +10,7 @@ public:
    LmmhdTimeStepper(mfem::Array<mfem::ParFiniteElementSpace *> &spaces,
                BoundaryConditions bcs,
                const lmmhd::Parameters &params,
+               const FormIntegrators &integrators,
                Logger &logger);
 
    LmmhdTimeStepper(const LmmhdTimeStepper &) = delete;

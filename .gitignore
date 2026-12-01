@@ -22,10 +22,6 @@ scripts
 *.slurm
 *.sh
 
-# Local copies and backups
-params.in_squareDuct
-include/BoundaryConditions.hpp_backup
-
 # Tests
 tests/regression/runs/                        # run directories and plots (Slurm job output)
 tests/regression/gold/                        # gold results: kept locally, not committed
