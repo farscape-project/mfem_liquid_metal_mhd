@@ -202,8 +202,9 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
    magnetics.mj.Finalize();
 
    // Mixed bilinear form for current density and electric potential coupling.
-   gCoeff = new ConstantCoefficient(-1.0);
-   magnetics.g.AddDomainIntegrator(new MixedScalarDivergenceIntegrator(*gCoeff));
+   //gCoeff = new ConstantCoefficient(-1.0);
+   //magnetics.g.AddDomainIntegrator(new MixedScalarDivergenceIntegrator(*gCoeff));
+   for (const auto &make : integrators.G) { magnetics.g.AddDomainIntegrator(make()); }
    magnetics.g.Assemble();
    magnetics.g.Finalize();
 
@@ -675,7 +676,7 @@ LmmhdOperator::~LmmhdOperator()
 
    delete bCoeff;
    delete mjCoeff;
-   delete gCoeff;
+   //delete gCoeff;
    delete kCoeffVec;
    delete kCoeff;
    //delete smallPressureCoeff;
