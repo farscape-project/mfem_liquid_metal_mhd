@@ -7,9 +7,13 @@ FormIntegrators MFEMOnlyIntegrators(const lmmhd::Parameters & parameters)
 {
    FormIntegrators integrators;
 
-   // Mj: (j, v), coefficient 1.
+   // Mj, coefficient 1, A(0,0).
    auto mj_coeff = std::make_shared<mfem::ConstantCoefficient>(1.0);
    integrators.Mj.push_back([mj_coeff]() { return new mfem::VectorFEMassIntegrator(*mj_coeff); });
+
+   // smallPressure Integrator, coefficient 1e-12, A(3,3).
+   auto smallPressure_coeff = std::make_shared<mfem::ConstantCoefficient>(1e-12);
+   integrators.smallPressure.push_back([smallPressure_coeff]() { return new mfem::MassIntegrator(*smallPressure_coeff); });
 
    // Add other integrators here...
 

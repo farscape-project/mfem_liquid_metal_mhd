@@ -251,8 +251,9 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
       fluids.fu.AddBoundaryIntegrator(new VectorMassIntegrator(*outflowCoeff), outlet_marker);
    }
 
-   smallPressureCoeff = new ConstantCoefficient(1e-12);
-   fluids.smallPressure.AddDomainIntegrator(new MassIntegrator(*smallPressureCoeff));
+   //smallPressureCoeff = new ConstantCoefficient(1e-12);
+   //fluids.smallPressure.AddDomainIntegrator(new MassIntegrator(*smallPressureCoeff));
+   for (const auto &make : integrators.smallPressure) { fluids.smallPressure.AddDomainIntegrator(make()); }
    fluids.smallPressure.Assemble(); 
    fluids.smallPressure.Finalize();
 
@@ -677,7 +678,7 @@ LmmhdOperator::~LmmhdOperator()
    delete gCoeff;
    delete kCoeffVec;
    delete kCoeff;
-   delete smallPressureCoeff;
+   //delete smallPressureCoeff;
 
    delete djCoeff;
    delete mphiCoeff;

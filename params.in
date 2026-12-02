@@ -12,9 +12,9 @@ Lx            4.0    // domain size in x-direction
 Ly            1.0    // domain size in y-direction
 Lz            1.0    // domain size in z-direction
 
-clusterX      1.0    // mesh clustering in x-direction
-clusterY      1.8    // mesh clustering in y-direction
-clusterZ      1.8    // mesh clustering in z-direction
+clusterX      1.0    // mesh clustering in x-direction (1.0 is off)
+clusterY      1.8    // mesh clustering in y-direction (1.0 is off)
+clusterZ      1.8    // mesh clustering in z-direction (1.0 is off)
 
 ******** Timestepping parameters ********
 t_final       20.0     // final time-step
