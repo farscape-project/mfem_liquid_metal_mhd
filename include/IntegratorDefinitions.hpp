@@ -19,8 +19,8 @@ using IntegratorGenerator = std::function<mfem::BilinearFormIntegrator *()>;
 
 struct FormIntegrators
 {
-   // (j, j) current-density mass, magnetics.mj
-   std::vector<IntegratorGenerator> Mj;
+   std::vector<IntegratorGenerator> Mj; // current-density, magnetics.mj, A(0,0)
+   std::vector<IntegratorGenerator> smallPressure; // pressure, fluids.smallPressure, A(3,3)
 
    // Further forms (G, K, B, etc.) to be added here...
 };
