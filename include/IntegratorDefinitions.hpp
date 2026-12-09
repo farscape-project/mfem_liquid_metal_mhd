@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "parameters.hpp"
+#include "CrossProductMatrixCoefficient.hpp"
 
 // Returns a new integrator each time it is called.  Each bilinear form takes
 // ownership of the integrators added to it, so forms never share one.
@@ -21,9 +22,10 @@ struct FormIntegrators
 {
    std::vector<IntegratorGenerator> Mj; // magnetics.mj, A(0,0)
    std::vector<IntegratorGenerator> G; // magnetics.g, A(1,0)
+   std::vector<IntegratorGenerator> Fu; // fluids.fu spatial terms (viscous), A(2,2)
+   std::vector<IntegratorGenerator> K; // coupling.k, A(2,0)
+   std::vector<IntegratorGenerator> B; // fluids.b, A(3,2)
    std::vector<IntegratorGenerator> smallPressure; // fluids.smallPressure, A(3,3)
-
-   // Further forms (G, K, B, etc.) to be added here...
 };
 
 // MFEM's integrators.

@@ -186,8 +186,9 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
    ustar_coef = std::make_unique<VectorGridFunctionCoefficient>(ustar_gf);
 
    // Mixed bilinear form for velocity and pressure coupling.
-   bCoeff = new ConstantCoefficient(-1.0);
-   fluids.b.AddDomainIntegrator(new VectorDivergenceIntegrator(*bCoeff));
+   //bCoeff = new ConstantCoefficient(-1.0);
+   //fluids.b.AddDomainIntegrator(new VectorDivergenceIntegrator(*bCoeff));
+   for (const auto &make : integrators.B) { fluids.b.AddDomainIntegrator(make()); }
    fluids.b.Assemble();
    fluids.b.Finalize();
 
@@ -212,11 +213,12 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
    // VectorFEMassIntegrator(lambda) applies (lambda d, v').  In order to 
    // apply (d, B x v') we rearrange the identity to (-B x d, v') using the 
    // identities a . (b x c) = c . (a x b) and (a x b) = - (b x a).
-   kCoeffVec = new Vector(dim);
+   /*kCoeffVec = new Vector(dim);
    *kCoeffVec = 0.0;
    *kCoeffVec -= *B;
    kCoeff = new CrossProductMatrixCoefficient(*kCoeffVec);
-   coupling.k.AddDomainIntegrator(new VectorFEMassIntegrator(*kCoeff));
+   coupling.k.AddDomainIntegrator(new VectorFEMassIntegrator(*kCoeff));*/
+   for (const auto &make : integrators.K) { coupling.k.AddDomainIntegrator(make()); }
    coupling.k.Assemble();
    coupling.k.Finalize();
 
@@ -233,7 +235,8 @@ LmmhdOperator::LmmhdOperator(Array<ParFiniteElementSpace *> &fes,
    fluids.fu.AddDomainIntegrator(new VectorMassIntegrator(*fMassCoeff));
    // Integrators for A_AL(v, v') = 1/Re (grad v, grad v') + alpha (div v, div v').
    // ElasticityIntegrator(lambda, mu) with mu = 0 gives lambda (div v, div v').
-   fluids.fu.AddDomainIntegrator(new VectorDiffusionIntegrator(*fReciprocalReCoeff));
+   //fluids.fu.AddDomainIntegrator(new VectorDiffusionIntegrator(*fReciprocalReCoeff));
+   for (const auto &make : integrators.Fu) { fluids.fu.AddDomainIntegrator(make()); }
    //if (alpha != 0.0) { fluids.fu.AddDomainIntegrator(new ElasticityIntegrator(*alphaCoeff, *zeroCoeff)); }
    // Integrator for the skew-symmetric convection form
    //    O(u*; v, v') = 1/2 (u*.grad v, v') - 1/2 (u*.grad v', v).
